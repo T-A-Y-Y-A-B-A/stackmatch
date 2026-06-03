@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tech Stack Recommender — DecodeLabs P3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0f0f8;
+    --muted: #8888aa;
+    --accent: #7c6dfa;
+    --accent2: #5de0c8;
+    --accent3: #fa7c6d;
+    --glow: rgba(124,109,250,0.18);
+    --font: 'Space Grotesk', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 3rem 1.5rem 5rem;
+  }
+
+  .grid-bg {
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(124,109,250,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,109,250,0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap { position: relative; z-index: 1; width: 100%; max-width: 720px; }
+
+  /* ── Header ── */
+  header { text-align: center; margin-bottom: 3.5rem; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em;
+    color: var(--accent); border: 1px solid rgba(124,109,250,0.3);
+    background: rgba(124,109,250,0.08);
+    padding: 4px 12px; border-radius: 100px; margin-bottom: 1.25rem;
+    text-transform: uppercase;
+  }
+  .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+
+  h1 {
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin-bottom: 0.75rem;
+  }
+  h1 span { color: var(--accent); }
+
+  .subtitle {
+    font-size: 1rem;
+    color: var(--muted);
+    max-width: 460px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* ── Panel ── */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+  }
+  .panel-label {
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em;
+    color: var(--muted); text-transform: uppercase; margin-bottom: 1rem;
+  }
+
+  /* ── Skill Input ── */
+  .input-row {
+    display: flex; gap: 10px; margin-bottom: 1rem;
+  }
+  .skill-input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 14px;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .skill-input::placeholder { color: var(--muted); }
+  .skill-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--glow);
+  }
+  .add-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+    white-space: nowrap;
+  }
+  .add-btn:hover { opacity: 0.85; }
+  .add-btn:active { transform: scale(0.97); }
+
+  /* ── Skill Tags ── */
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; min-height: 38px; }
+  .tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(124,109,250,0.12);
+    border: 1px solid rgba(124,109,250,0.25);
+    color: #c0b8ff;
+    font-family: var(--mono); font-size: 12px;
+    padding: 5px 10px 5px 12px;
+    border-radius: 100px;
+    animation: tagIn 0.2s ease;
+  }
+  @keyframes tagIn { from { opacity:0; transform: scale(0.85); } to { opacity:1; transform: scale(1); } }
+  .tag-x {
+    width: 16px; height: 16px; display: flex; align-items: center; justify-content: center;
+    border-radius: 50%; background: rgba(255,255,255,0.1);
+    cursor: pointer; font-size: 11px; color: var(--muted);
+    transition: background 0.15s;
+  }
+  .tag-x:hover { background: rgba(250,124,109,0.3); color: var(--accent3); }
+
+  .hint {
+    font-size: 12px; color: var(--muted); margin-top: 0.75rem;
+    font-family: var(--mono);
+  }
+  .hint.ok { color: var(--accent2); }
+
+  /* ── Run Button ── */
+  .run-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent), #9a6dfa);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-family: var(--font);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.12s;
+    position: relative;
+    overflow: hidden;
+  }
+  .run-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .run-btn:not(:disabled):hover { opacity: 0.9; }
+  .run-btn:not(:disabled):active { transform: scale(0.99); }
+
+  /* ── Loading ── */
+  .loading {
+    display: none;
+    align-items: center; justify-content: center;
+    gap: 12px; padding: 2rem;
+    color: var(--muted); font-family: var(--mono); font-size: 13px;
+  }
+  .spinner {
+    width: 20px; height: 20px;
+    border: 2px solid var(--border2);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Results ── */
+  #results { display: none; }
+
+  .results-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1.25rem;
+  }
+  .results-title {
+    font-size: 13px; font-weight: 600; letter-spacing: 0.05em;
+    text-transform: uppercase; color: var(--muted);
+    font-family: var(--mono);
+  }
+  .reset-btn {
+    background: none; border: 1px solid var(--border2);
+    color: var(--muted); border-radius: 8px;
+    padding: 5px 12px; font-size: 12px; font-family: var(--mono);
+    cursor: pointer; transition: color 0.15s, border-color 0.15s;
+  }
+  .reset-btn:hover { color: var(--text); border-color: var(--border2); }
+
+  /* ── Result Cards ── */
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: flex-start;
+    gap: 1.25rem;
+    animation: cardIn 0.35s ease both;
+    position: relative;
+    overflow: hidden;
+  }
+  .result-card::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 3px;
+    border-radius: 3px 0 0 3px;
+  }
+  .result-card.rank-1::before { background: var(--accent); }
+  .result-card.rank-2::before { background: var(--accent2); }
+  .result-card.rank-3::before { background: var(--accent3); }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .result-card:nth-child(1) { animation-delay: 0.05s; }
+  .result-card:nth-child(2) { animation-delay: 0.15s; }
+  .result-card:nth-child(3) { animation-delay: 0.25s; }
+
+  .rank-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    width: 28px;
+    flex-shrink: 0;
+    padding-top: 2px;
+  }
+  .rank-1 .rank-num { color: var(--accent); }
+  .rank-2 .rank-num { color: var(--accent2); }
+  .rank-3 .rank-num { color: var(--accent3); }
+
+  .card-body { flex: 1; min-width: 0; }
+  .card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 1rem; }
+  .job-title { font-size: 17px; font-weight: 700; color: var(--text); }
+
+  .score-pill {
+    font-family: var(--mono); font-size: 12px; font-weight: 500;
+    padding: 3px 10px; border-radius: 100px;
+    flex-shrink: 0;
+  }
+  .rank-1 .score-pill { background: rgba(124,109,250,0.15); color: #c0b8ff; border: 1px solid rgba(124,109,250,0.3); }
+  .rank-2 .score-pill { background: rgba(93,224,200,0.12); color: #7eeedd; border: 1px solid rgba(93,224,200,0.25); }
+  .rank-3 .score-pill { background: rgba(250,124,109,0.12); color: #ffa898; border: 1px solid rgba(250,124,109,0.25); }
+
+  /* ── Score bar ── */
+  .score-bar-track {
+    height: 4px; background: var(--border); border-radius: 2px;
+    margin-bottom: 10px; overflow: hidden;
+  }
+  .score-bar-fill {
+    height: 100%; border-radius: 2px;
+    transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    width: 0;
+  }
+  .rank-1 .score-bar-fill { background: var(--accent); }
+  .rank-2 .score-bar-fill { background: var(--accent2); }
+  .rank-3 .score-bar-fill { background: var(--accent3); }
+
+  .skill-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .skill-chip {
+    font-family: var(--mono); font-size: 11px;
+    background: var(--surface2); color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 3px 8px; border-radius: 6px;
+  }
+  .skill-chip.matched {
+    background: rgba(93,224,200,0.1);
+    color: #7eeedd;
+    border-color: rgba(93,224,200,0.2);
+  }
+
+  /* ── IPO pipeline viz ── */
+  .pipeline {
+    display: flex; align-items: center; justify-content: center;
+    gap: 0; margin: 2.5rem 0 0.5rem; flex-wrap: wrap;
+  }
+  .pipe-step {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 18px; text-align: center;
+    min-width: 110px;
+  }
+  .pipe-step-label { font-family: var(--mono); font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+  .pipe-step-val { font-size: 13px; font-weight: 600; color: var(--text); margin-top: 4px; }
+  .pipe-arrow { color: var(--border2); font-size: 18px; padding: 0 4px; }
+  .pipe-step.active { border-color: rgba(124,109,250,0.4); }
+  .pipe-step.active .pipe-step-label { color: var(--accent); }
+
+  /* ── Footer ── */
+  footer {
+    text-align: center; color: var(--muted);
+    font-family: var(--mono); font-size: 11px;
+    margin-top: 3rem; line-height: 1.8;
+  }
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+
+<div class="wrap">
+  <header>
+    <div class="badge">
+      <span class="badge-dot"></span>
+      DecodeLabs · Project 3 · AI
+    </div>
+    <h1>Tech Stack<br /><span>Recommender</span></h1>
+    <p class="subtitle">Enter your skills and get matched to the top 3 career paths using TF-IDF + Cosine Similarity.</p>
+  </header>
+
+  <!-- IPO pipeline visual -->
+  <div class="pipeline">
+    <div class="pipe-step active">
+      <div class="pipe-step-label">Input</div>
+      <div class="pipe-step-val">User Skills</div>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step active">
+      <div class="pipe-step-label">Process</div>
+      <div class="pipe-step-val">TF-IDF + Cosine</div>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">
+      <div class="pipe-step-label">Output</div>
+      <div class="pipe-step-val" id="pipe-out">Top-3 Roles</div>
+    </div>
+  </div>
+
+  <br /><br />
+
+  <!-- Input panel -->
+  <div class="panel" id="input-panel">
+    <div class="panel-label">// your skill set</div>
+    <div class="input-row">
+      <input type="text" class="skill-input" id="skill-input" placeholder="e.g. Python, Docker, Machine Learning..." autocomplete="off" />
+      <button class="add-btn" id="add-btn" onclick="addSkill()">+ Add</button>
+    </div>
+    <div class="tags" id="tags"></div>
+    <p class="hint" id="hint">Minimum 3 skills required for accurate matching.</p>
+  </div>
+
+  <button class="run-btn" id="run-btn" disabled onclick="runRecommender()">
+    Run Recommendation Engine
+  </button>
+
+  <!-- Loading -->
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <span>Computing cosine similarity...</span>
+  </div>
+
+  <!-- Results -->
+  <div id="results">
+    <div class="results-header">
+      <span class="results-title">// top matches</span>
+      <button class="reset-btn" onclick="reset()">← start over</button>
+    </div>
+    <div id="cards"></div>
+  </div>
+
+</div>
+
+<footer>
+  Content-Based Filtering · TF-IDF Vectorization · Cosine Similarity<br />
+  DecodeLabs Industrial Training Kit · Batch 2026
+</footer>
+
+<script>
+const DATASET = [
+  { role: "Data Scientist", skills: ["Python","SQL","Machine Learning","Data Analysis","Statistics","NumPy","Pandas","Scikit-learn","TensorFlow","Data Visualization"] },
+  { role: "Machine Learning Engineer", skills: ["Python","TensorFlow","PyTorch","Scikit-learn","Deep Learning","Neural Networks","Model Deployment","Docker","Kubernetes","MLOps"] },
+  { role: "Backend Developer", skills: ["Java","Python","SQL","REST APIs","Node.js","Django","FastAPI","PostgreSQL","MongoDB","Docker","Git"] },
+  { role: "Frontend Developer", skills: ["JavaScript","React","HTML","CSS","TypeScript","Vue.js","Redux","UI/UX","Responsive Design","Git"] },
+  { role: "Full Stack Developer", skills: ["JavaScript","React","Node.js","Python","SQL","HTML","CSS","REST APIs","Docker","Git","MongoDB"] },
+  { role: "DevOps Engineer", skills: ["AWS","Docker","Kubernetes","CI/CD","Linux","Bash","Git","Jenkins","Terraform","Ansible","Cloud"] },
+  { role: "Cloud Architect", skills: ["AWS","Azure","GCP","Cloud","Docker","Kubernetes","Terraform","Networking","Security","Infrastructure"] },
+  { role: "Data Engineer", skills: ["Python","SQL","Spark","Hadoop","ETL","Airflow","Kafka","AWS","Data Pipelines","PostgreSQL"] },
+  { role: "Cybersecurity Analyst", skills: ["Networking","Security","Linux","Cryptography","Penetration Testing","Firewalls","SIEM","Python","Bash"] },
+  { role: "Mobile Developer", skills: ["Swift","Kotlin","Java","React Native","Flutter","Android","iOS","Git","REST APIs"] },
+  { role: "AI Engineer", skills: ["Python","TensorFlow","PyTorch","NLP","Computer Vision","Deep Learning","LLMs","Transformers","MLOps"] },
+  { role: "Database Administrator", skills: ["SQL","PostgreSQL","MySQL","MongoDB","Oracle","Database Design","Indexing","Backup","Recovery"] },
+  { role: "Systems Administrator", skills: ["Linux","Windows","Networking","Bash","PowerShell","Active Directory","Monitoring","Virtualization"] },
+  { role: "Blockchain Developer", skills: ["Solidity","Ethereum","Smart Contracts","Web3","Cryptography","JavaScript","Python","Distributed Systems"] },
+  { role: "Game Developer", skills: ["C++","Unity","C#","Game Design","OpenGL","Physics Engines","3D Modeling","DirectX"] },
+  { role: "Data Analyst", skills: ["SQL","Python","Excel","Power BI","Tableau","Data Visualization","Statistics","Reporting","Pandas"] },
+  { role: "Site Reliability Engineer", skills: ["Linux","Docker","Kubernetes","Python","Go","Monitoring","CI/CD","Networking","Reliability"] },
+  { role: "NLP Engineer", skills: ["Python","NLP","Transformers","BERT","Hugging Face","SpaCy","Text Mining","Deep Learning","LLMs"] },
+  { role: "Computer Vision Engineer", skills: ["Python","OpenCV","TensorFlow","PyTorch","Image Processing","CNN","Deep Learning","NumPy"] },
+  { role: "Automation Engineer", skills: ["Python","Selenium","Bash","Scripting","CI/CD","Testing","Jenkins","Robot Framework","REST APIs"] }
+];
+
+let userSkills = [];
+
+function normalize(s) { return s.toLowerCase().trim(); }
+
+function buildVocab() {
+  const vocab = new Set();
+  DATASET.forEach(d => d.skills.forEach(s => vocab.add(normalize(s))));
+  return Array.from(vocab);
+}
+
+function tfIdfVector(skills, vocab, allDocSkills) {
+  const N = allDocSkills.length;
+  return vocab.map(term => {
+    const tf = skills.filter(s => normalize(s) === term).length / skills.length;
+    const df = allDocSkills.filter(doc => doc.some(s => normalize(s) === term)).length;
+    const idf = df === 0 ? 0 : Math.log(N / df);
+    return tf * idf;
+  });
+}
+
+function cosine(a, b) {
+  const dot = a.reduce((s, v, i) => s + v * b[i], 0);
+  const magA = Math.sqrt(a.reduce((s, v) => s + v * v, 0));
+  const magB = Math.sqrt(b.reduce((s, v) => s + v * v, 0));
+  if (magA === 0 || magB === 0) return 0;
+  return dot / (magA * magB);
+}
+
+function addSkill() {
+  const input = document.getElementById('skill-input');
+  const val = input.value.trim();
+  if (!val || userSkills.map(normalize).includes(normalize(val))) {
+    input.value = ''; return;
+  }
+  userSkills.push(val);
+  input.value = '';
+  renderTags();
+  updateHint();
+  input.focus();
+}
+
+document.getElementById('skill-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addSkill();
+});
+
+function renderTags() {
+  const container = document.getElementById('tags');
+  container.innerHTML = userSkills.map((s, i) => `
+    <span class="tag">${s}<span class="tag-x" onclick="removeSkill(${i})">✕</span></span>
+  `).join('');
+}
+
+function removeSkill(i) {
+  userSkills.splice(i, 1);
+  renderTags();
+  updateHint();
+}
+
+function updateHint() {
+  const hint = document.getElementById('hint');
+  const btn = document.getElementById('run-btn');
+  const n = userSkills.length;
+  if (n === 0) {
+    hint.textContent = 'Minimum 3 skills required for accurate matching.';
+    hint.className = 'hint';
+  } else if (n < 3) {
+    hint.textContent = `${3 - n} more skill${3-n>1?'s':''} needed.`;
+    hint.className = 'hint';
+  } else {
+    hint.textContent = `${n} skills loaded. Ready to run.`;
+    hint.className = 'hint ok';
+  }
+  btn.disabled = n < 3;
+}
+
+function runRecommender() {
+  document.getElementById('input-panel').style.display = 'none';
+  document.getElementById('run-btn').style.display = 'none';
+  const loading = document.getElementById('loading');
+  loading.style.display = 'flex';
+
+  setTimeout(() => {
+    const results = recommend(userSkills, 3);
+    loading.style.display = 'none';
+    showResults(results);
+  }, 900);
+}
+
+function recommend(skills, topN) {
+  const vocab = buildVocab();
+  const allDocSkills = DATASET.map(d => d.skills);
+  const userVec = tfIdfVector(skills, vocab, allDocSkills);
+  const scored = DATASET.map(d => {
+    const docVec = tfIdfVector(d.skills, vocab, allDocSkills);
+    return { role: d.role, skills: d.skills, score: cosine(userVec, docVec) };
+  });
+  return scored.sort((a, b) => b.score - a.score).slice(0, topN);
+}
+
+function showResults(results) {
+  const container = document.getElementById('cards');
+  const userNorm = userSkills.map(normalize);
+
+  container.innerHTML = results.map((r, i) => {
+    const pct = (r.score * 100).toFixed(1);
+    const chips = r.skills.map(s => {
+      const matched = userNorm.includes(normalize(s));
+      return `<span class="skill-chip ${matched ? 'matched' : ''}">${s}</span>`;
+    }).join('');
+    return `
+      <div class="result-card rank-${i+1}">
+        <div class="rank-num">#${i+1}</div>
+        <div class="card-body">
+          <div class="card-top">
+            <span class="job-title">${r.role}</span>
+            <span class="score-pill">${pct}% match</span>
+          </div>
+          <div class="score-bar-track">
+            <div class="score-bar-fill" data-width="${Math.min(pct, 100)}"></div>
+          </div>
+          <div class="skill-chips">${chips}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('results').style.display = 'block';
+
+  // Animate bars
+  setTimeout(() => {
+    document.querySelectorAll('.score-bar-fill').forEach(bar => {
+      bar.style.width = bar.dataset.width + '%';
+    });
+  }, 100);
+}
+
+function reset() {
+  userSkills = [];
+  renderTags();
+  updateHint();
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('cards').innerHTML = '';
+  document.getElementById('input-panel').style.display = 'block';
+  document.getElementById('run-btn').style.display = 'block';
+  document.getElementById('run-btn').disabled = true;
+  document.getElementById('skill-input').focus();
+}
+</script>
+</body>
+</html>

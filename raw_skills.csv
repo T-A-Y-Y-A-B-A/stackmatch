@@ -1,0 +1,21 @@
+job_role,skills
+Data Scientist,Python SQL Machine Learning Data Analysis Statistics NumPy Pandas Scikit-learn TensorFlow Data Visualization
+Machine Learning Engineer,Python TensorFlow PyTorch Scikit-learn Deep Learning Neural Networks Model Deployment Docker Kubernetes MLOps
+Backend Developer,Java Python SQL REST APIs Node.js Django FastAPI PostgreSQL MongoDB Docker Git
+Frontend Developer,JavaScript React HTML CSS TypeScript Vue.js Redux UI/UX Responsive Design Git
+Full Stack Developer,JavaScript React Node.js Python SQL HTML CSS REST APIs Docker Git MongoDB
+DevOps Engineer,AWS Docker Kubernetes CI/CD Linux Bash Git Jenkins Terraform Ansible Cloud
+Cloud Architect,AWS Azure GCP Cloud Docker Kubernetes Terraform Networking Security Infrastructure
+Data Engineer,Python SQL Spark Hadoop ETL Airflow Kafka AWS Data Pipelines PostgreSQL
+Cybersecurity Analyst,Networking Security Linux Cryptography Penetration Testing Firewalls SIEM Python Bash
+Mobile Developer,Swift Kotlin Java React Native Flutter Android iOS Git REST APIs
+AI Engineer,Python TensorFlow PyTorch NLP Computer Vision Deep Learning LLMs Transformers MLOps
+Database Administrator,SQL PostgreSQL MySQL MongoDB Oracle Database Design Indexing Backup Recovery
+Systems Administrator,Linux Windows Networking Bash PowerShell Active Directory Monitoring Virtualization
+Blockchain Developer,Solidity Ethereum Smart Contracts Web3 Cryptography JavaScript Python Distributed Systems
+Game Developer,C++ Unity C# Game Design OpenGL Physics Engines 3D Modeling DirectX
+Data Analyst,SQL Python Excel Power BI Tableau Data Visualization Statistics Reporting Pandas
+Site Reliability Engineer,Linux Docker Kubernetes Python Go Monitoring CI/CD Networking Reliability
+NLP Engineer,Python NLP Transformers BERT Hugging Face SpaCy Text Mining Deep Learning LLMs
+Computer Vision Engineer,Python OpenCV TensorFlow PyTorch Image Processing CNN Deep Learning NumPy
+Automation Engineer,Python Selenium Bash Scripting CI/CD Testing Jenkins Robot Framework REST APIs
